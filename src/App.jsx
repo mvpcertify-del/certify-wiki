@@ -1,7 +1,12 @@
 import { useEffect, useState } from 'react';
 import { Link, NavLink, Route, Routes, useLocation, useParams } from 'react-router-dom';
-import { ArrowRight, BookOpen, ExternalLink, GraduationCap, Menu, Search, Wrench, X } from 'lucide-react';
+import {
+  ArrowRight, Award, BookOpen, CheckCircle2, ClipboardCheck, ExternalLink, FileText, GraduationCap, HardHat,
+  Leaf, Lock, Menu, Moon, Search, ShieldCheck, Sun, Wrench, X,
+} from 'lucide-react';
 import { STANDARDS, GLOSSARY, COURSES, NEXT, LINKS } from './data.js';
+
+const ICONS = { 'iso-9001': Award, 'iso-14001': Leaf, 'iso-45001': HardHat, 'iso-iec-27001': Lock };
 
 function Page({ title, desc, children }) {
   const { pathname } = useLocation();
@@ -16,6 +21,21 @@ function Page({ title, desc, children }) {
   return children;
 }
 
+function ThemeToggle() {
+  const [theme, setTheme] = useState(() => document.documentElement.dataset.theme || 'dark');
+  const flip = () => {
+    const next = theme === 'dark' ? 'light' : 'dark';
+    setTheme(next);
+    document.documentElement.dataset.theme = next;
+    try { localStorage.setItem('certifywiki-theme', next); } catch { /* storage may be blocked */ }
+  };
+  return (
+    <button className="iconbtn" onClick={flip} aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}>
+      {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
+    </button>
+  );
+}
+
 function Header() {
   const [open, setOpen] = useState(false);
   const { pathname } = useLocation();
@@ -24,13 +44,19 @@ function Header() {
   return (
     <header className="hdr">
       <div className="wrap hdr__in">
-        <Link to="/" className="brand"><img src="/logo-square.png" alt="" width="28" height="28" /><b>Certify<span>.wiki</span></b><em>the knowledge hub of Certify.cx</em></Link>
+        <Link to="/" className="brand" aria-label="Certify.wiki home">
+          <img src="/logo-square.png" alt="" width="30" height="30" />
+          <span className="brand__t"><b>Certify<i>.wiki</i></b><small>Knowledge hub of Certify.cx</small></span>
+        </Link>
         <nav className={`nav ${open ? 'is-open' : ''}`} aria-label="Main">
           {items.map(([to, label]) => <NavLink key={to} to={to}>{label}</NavLink>)}
-          <a className="nav__ext" href={LINKS.home}>Visit Certify.cx <ExternalLink size={14} /></a>
-          <a className="btn btn--solid" href={LINKS.login}>Client login</a>
+          <a className="nav__ext" href={LINKS.home}>Certify.cx <ExternalLink size={13} /></a>
         </nav>
-        <button className="burger" aria-label="Menu" onClick={() => setOpen(!open)}>{open ? <X /> : <Menu />}</button>
+        <div className="hdr__act">
+          <ThemeToggle />
+          <a className="btn btn--solid btn--sm" href={LINKS.login}>Client login</a>
+          <button className="iconbtn burger" aria-label="Menu" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? <X size={20} /> : <Menu size={20} />}</button>
+        </div>
       </div>
     </header>
   );
@@ -40,21 +66,45 @@ function Footer() {
   return (
     <footer className="ftr">
       <div className="wrap ftr__in">
-        <div><b>Certify.wiki</b><p>The knowledge hub of <a href={LINKS.home}>Certify.cx</a>. Free guides, training and tools on ISO standards.</p></div>
-        <div><b>Explore</b><Link to="/standards">Standards library</Link><Link to="/learn">Learn</Link><Link to="/tools">Tools</Link><Link to="/glossary">Glossary</Link></div>
-        <div><b>Certify.cx</b><a href={LINKS.home}>Home</a><a href={LINKS.hub}>ISO certification</a><a href={LINKS.gap}>Free gap analysis</a><a href={LINKS.login}>Login</a></div>
+        <div className="ftr__brand">
+          <Link to="/" className="brand"><img src="/logo-square.png" alt="" width="28" height="28" /><span className="brand__t"><b>Certify<i>.wiki</i></b></span></Link>
+          <p>The free knowledge hub of <a href={LINKS.home}>Certify.cx</a>. Plain-English guides, training and tools on ISO standards.</p>
+        </div>
+        <div><h4>Explore</h4><Link to="/standards">Standards library</Link><Link to="/learn">Learn</Link><Link to="/tools">Tools</Link><Link to="/glossary">Glossary</Link><Link to="/updates">Updates</Link></div>
+        <div><h4>Standards</h4>{STANDARDS.map((s) => <Link key={s.slug} to={`/standards/${s.slug}`}>{s.code}</Link>)}</div>
+        <div><h4>Certify.cx</h4><a href={LINKS.home}>Home</a><a href={LINKS.hub}>ISO certification</a><a href={LINKS.gap}>Free gap analysis</a><a href={LINKS.login}>Client login</a></div>
       </div>
-      <div className="wrap ftr__base">Certify.wiki is general reference material, not legal or certification advice. Certification is issued by independent accredited certification bodies.</div>
+      <div className="wrap ftr__base">
+        <span>© {new Date().getFullYear()} Certify.cx. Certify.wiki is general reference material, not legal or certification advice. Certificates are issued by independent accredited certification bodies.</span>
+      </div>
     </footer>
   );
 }
 
 function StandardCards() {
   return (
-    <div className="cards">{STANDARDS.map((s) => (
-      <Link key={s.slug} to={`/standards/${s.slug}`} className="card" style={{ '--a': s.accent }}>
-        <span className="chip">{s.code}</span><h3>{s.name}</h3><p>{s.summary}</p><span className="more">Read the guide <ArrowRight size={14} /></span>
-      </Link>))}</div>
+    <div className="cards">{STANDARDS.map((s) => {
+      const Icon = ICONS[s.slug] || Award;
+      return (
+        <Link key={s.slug} to={`/standards/${s.slug}`} className="card card--std" style={{ '--a': s.accent }}>
+          <span className="card__icon"><Icon size={22} /></span>
+          <span className="chip">{s.code}</span>
+          <h3>{s.name}</h3>
+          <p>{s.summary}</p>
+          <span className="more">Read the guide <ArrowRight size={14} /></span>
+        </Link>
+      );
+    })}</div>
+  );
+}
+
+function SectionHead({ eyebrow, title, text }) {
+  return (
+    <div className="sechead">
+      {eyebrow && <span className="eyebrow">{eyebrow}</span>}
+      <h2>{title}</h2>
+      {text && <p>{text}</p>}
+    </div>
   );
 }
 
@@ -63,48 +113,100 @@ function Home() {
   const t = q.trim().toLowerCase();
   const stds = t ? STANDARDS.filter((s) => `${s.code} ${s.name} ${s.summary}`.toLowerCase().includes(t)) : [];
   const terms = t ? GLOSSARY.filter(([a, b]) => `${a} ${b}`.toLowerCase().includes(t)) : [];
+  const topics = ['Corrective action', 'Internal audit', 'Gap analysis', 'Nonconformity (NC)'];
   return (
     <Page desc="Certify.wiki is the free knowledge hub of Certify.cx: plain-English guides to ISO 9001, 14001, 45001 and 27001, a glossary, training and tools.">
-      <section className="hero"><div className="wrap">
-        <h1>Understand ISO standards in plain English</h1>
-        <p>Free guides, a glossary, training and tools from the team behind Certify.cx.</p>
-        <label className="search"><Search size={18} /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search standards and terms, e.g. corrective action" aria-label="Search" /></label>
-        {t && (
-          <div className="results">
-            {!stds.length && !terms.length && <p>No match. Try another word, or browse the <Link to="/standards">standards library</Link>.</p>}
-            {stds.map((s) => <Link key={s.slug} to={`/standards/${s.slug}`}><b>{s.code}</b> {s.name}</Link>)}
-            {terms.map(([a, b]) => <Link key={a} to="/glossary"><b>{a}</b>: {b}</Link>)}
+      <section className="hero">
+        <div className="wrap hero__grid">
+          <div>
+            <span className="pill"><ShieldCheck size={14} /> Free knowledge hub by Certify.cx</span>
+            <h1>Understand ISO standards <em>in plain English</em></h1>
+            <p className="hero__lead">Guides, a glossary, training and tools to help you prepare for ISO certification, written by the team behind Certify.cx.</p>
+            <div className="search" role="search">
+              <Search size={18} />
+              <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search standards and terms, for example corrective action" aria-label="Search standards and terms" />
+              {q && <button className="search__x" onClick={() => setQ('')} aria-label="Clear search"><X size={16} /></button>}
+            </div>
+            {t ? (
+              <div className="results">
+                {!stds.length && !terms.length && <p>No match. Try another word, or browse the <Link to="/standards">standards library</Link>.</p>}
+                {stds.map((s) => <Link key={s.slug} to={`/standards/${s.slug}`}><b>{s.code}</b><span>{s.name}</span></Link>)}
+                {terms.map(([a, b]) => <Link key={a} to="/glossary"><b>{a}</b><span>{b}</span></Link>)}
+              </div>
+            ) : (
+              <div className="topics"><span>Popular:</span>{topics.map((x) => <button key={x} onClick={() => setQ(x.replace(/ \(.*\)/, ''))}>{x.replace(/ \(.*\)/, '')}</button>)}</div>
+            )}
+            <div className="hero__cta">
+              <Link className="btn btn--solid" to="/learn"><GraduationCap size={17} /> Start learning</Link>
+              <a className="btn btn--ghost" href={LINKS.gap}>Free gap analysis <ArrowRight size={16} /></a>
+            </div>
           </div>
-        )}
-        <div className="hero__cta">
-          <Link className="btn btn--solid" to="/learn"><GraduationCap size={16} /> Start learning</Link>
-          <a className="btn" href={LINKS.login}>Client login</a>
+
+          <div className="hero__art" aria-hidden="true">
+            <div className="art__card art__card--main">
+              <div className="art__bar"><i /><i /><i /><span>certify.wiki / standards</span></div>
+              <ul>
+                {STANDARDS.map((s) => { const Icon = ICONS[s.slug]; return (
+                  <li key={s.slug} style={{ '--a': s.accent }}><span><Icon size={16} /></span><b>{s.code}</b><small>{s.name}</small><CheckCircle2 size={16} /></li>
+                ); })}
+              </ul>
+            </div>
+            <div className="art__card art__card--float"><ClipboardCheck size={18} /><div><b>Gap analysis</b><small>See what is missing</small></div></div>
+            <div className="art__card art__card--float2"><FileText size={18} /><div><b>Audit-ready records</b><small>Know what auditors expect</small></div></div>
+          </div>
+        </div>
+      </section>
+
+      <section className="strip"><div className="wrap strip__in">
+        <div><b>{STANDARDS.length}</b><span>Standards guides</span></div>
+        <div><b>{GLOSSARY.length}</b><span>Glossary terms</span></div>
+        <div><b>Free</b><span>To read and use</span></div>
+        <div><b>Independent</b><span>Accredited audits</span></div>
+      </div></section>
+
+      <section className="sec"><div className="wrap">
+        <SectionHead eyebrow="Standards library" title="Popular standards" text="What each standard covers, who needs it and which records auditors expect." />
+        <StandardCards />
+      </div></section>
+
+      <section className="sec sec--alt"><div className="wrap">
+        <SectionHead eyebrow="Your path" title="From learning to certification" text="Use the hub at your own pace. Certify.cx is there when you are ready for the next step." />
+        <div className="steps">
+          <div className="step"><span className="step__n">1</span><h3>Learn the basics</h3><p>Read the standard guides and the glossary, or take a free awareness course.</p><Link to="/standards">Browse standards <ArrowRight size={14} /></Link></div>
+          <div className="step"><span className="step__n">2</span><h3>Check your gaps</h3><p>Compare your current practice with the standard and see what is missing.</p><a href={LINKS.gap}>Free gap analysis <ArrowRight size={14} /></a></div>
+          <div className="step"><span className="step__n">3</span><h3>Get certified</h3><p>Certify.cx guides you through to an audit by an independent accredited body.</p><a href={LINKS.hub}>See ISO certification <ArrowRight size={14} /></a></div>
         </div>
       </div></section>
 
-      <section className="sec"><div className="wrap"><h2>Popular standards</h2><StandardCards /></div></section>
-
-      <section className="sec sec--alt"><div className="wrap trio">
-        <Link to="/learn" className="tile"><GraduationCap /><b>Learn</b><span>Free awareness courses and role-based training.</span></Link>
-        <Link to="/tools" className="tile"><Wrench /><b>Tools</b><span>Free gap analysis and more tools on the way.</span></Link>
-        <Link to="/glossary" className="tile"><BookOpen /><b>Glossary</b><span>Audit and ISO terms explained simply.</span></Link>
+      <section className="sec"><div className="wrap trio">
+        <Link to="/learn" className="tile"><span className="tile__i"><GraduationCap size={22} /></span><b>Learn</b><span>Awareness courses and role-based training for learners, clients and affiliates.</span></Link>
+        <Link to="/tools" className="tile"><span className="tile__i"><Wrench size={22} /></span><b>Tools</b><span>Free gap analysis now, certificate verification and templates next.</span></Link>
+        <Link to="/glossary" className="tile"><span className="tile__i"><BookOpen size={22} /></span><b>Glossary</b><span>Audit and ISO terms explained simply.</span></Link>
       </div></section>
 
       <section className="band"><div className="wrap band__in">
-        <div><h2>Ready to get certified?</h2><p>Certify.cx guides you from gap analysis to an independent audit.</p></div>
+        <div><h2>Ready to get certified?</h2><p>Certify.cx takes you from gap analysis to an independent audit.</p></div>
         <a className="btn btn--light" href={LINKS.home}>Go to Certify.cx <ArrowRight size={16} /></a>
       </div></section>
     </Page>
   );
 }
 
+function PageHero({ eyebrow, title, text }) {
+  return (
+    <section className="phero"><div className="wrap">
+      {eyebrow && <span className="eyebrow">{eyebrow}</span>}
+      <h1>{title}</h1>
+      {text && <p>{text}</p>}
+    </div></section>
+  );
+}
+
 function Standards() {
   return (
     <Page title="ISO standards library" desc="Plain-English guides to ISO 9001, ISO 14001, ISO 45001 and ISO/IEC 27001: what each covers, who needs it and the records auditors expect.">
-      <section className="sec"><div className="wrap">
-        <h1>Standards library</h1><p className="lead">Pick a standard to see what it covers, who it is for and which records auditors expect.</p>
-        <StandardCards />
-      </div></section>
+      <PageHero eyebrow="Library" title="Standards library" text="Pick a standard to see what it covers, who it is for and which records auditors expect." />
+      <section className="sec"><div className="wrap"><StandardCards /></div></section>
     </Page>
   );
 }
@@ -112,19 +214,30 @@ function Standards() {
 function Standard() {
   const { slug } = useParams();
   const s = STANDARDS.find((x) => x.slug === slug);
-  if (!s) return <Page title="Not found"><section className="sec"><div className="wrap"><h1>Page not found</h1><Link to="/standards">Back to the standards library</Link></div></section></Page>;
+  if (!s) return <Page title="Not found"><PageHero title="Page not found" text="That page does not exist." /><section className="sec"><div className="wrap"><Link className="btn btn--solid" to="/standards">Back to the standards library</Link></div></section></Page>;
+  const Icon = ICONS[s.slug] || Award;
+  const others = STANDARDS.filter((x) => x.slug !== s.slug);
   return (
     <Page title={`${s.code} explained: ${s.name}`} desc={`${s.code} in plain English: ${s.summary}`}>
-      <section className="sec" style={{ '--a': s.accent }}><div className="wrap narrow">
-        <nav className="crumbs"><Link to="/">Home</Link> / <Link to="/standards">Standards</Link> / {s.code}</nav>
-        <span className="chip">{s.code}</span>
-        <h1>{s.code}: {s.name}</h1>
-        <p className="lead">{s.summary}</p>
-        <h2>Who it is for</h2><p>{s.who}</p>
-        <h2>What it covers</h2><ul>{s.clauses.map((c) => <li key={c}>{c}</li>)}</ul>
-        <h2>Records auditors expect</h2><ul>{s.records.map((c) => <li key={c}>{c}</li>)}</ul>
-        <div className="callout"><b>Want help getting certified to {s.code}?</b><p>Certify.cx offers a free gap analysis and expert guidance. The audit itself is done by an independent accredited certification body.</p>
-          <div className="hero__cta"><a className="btn btn--solid" href={s.cx}>{s.code} on Certify.cx <ArrowRight size={16} /></a><a className="btn" href={LINKS.gap}>Free gap analysis</a></div></div>
+      <section className="phero phero--std" style={{ '--a': s.accent }}><div className="wrap">
+        <nav className="crumbs" aria-label="Breadcrumb"><Link to="/">Home</Link><span>/</span><Link to="/standards">Standards</Link><span>/</span>{s.code}</nav>
+        <div className="std__title"><span className="card__icon card__icon--lg"><Icon size={28} /></span><div><span className="chip">{s.code}</span><h1>{s.name}</h1></div></div>
+        <p>{s.summary}</p>
+      </div></section>
+      <section className="sec"><div className="wrap std">
+        <article className="prose" style={{ '--a': s.accent }}>
+          <h2 id="who">Who it is for</h2><p>{s.who}</p>
+          <h2 id="covers">What it covers</h2>
+          <ul className="checks">{s.clauses.map((c) => <li key={c}><CheckCircle2 size={18} />{c}</li>)}</ul>
+          <h2 id="records">Records auditors expect</h2>
+          <ul className="checks">{s.records.map((c) => <li key={c}><FileText size={18} />{c}</li>)}</ul>
+          <div className="callout"><b>Want help getting certified to {s.code}?</b><p>Certify.cx offers a free gap analysis and expert guidance. The audit itself is done by an independent accredited certification body.</p>
+            <div className="hero__cta"><a className="btn btn--solid" href={s.cx}>{s.code} on Certify.cx <ArrowRight size={16} /></a><a className="btn btn--ghost" href={LINKS.gap}>Free gap analysis</a></div></div>
+        </article>
+        <aside className="side">
+          <div className="side__box"><h4>On this page</h4><a href="#who">Who it is for</a><a href="#covers">What it covers</a><a href="#records">Records auditors expect</a></div>
+          <div className="side__box"><h4>Other standards</h4>{others.map((o) => <Link key={o.slug} to={`/standards/${o.slug}`}>{o.code}: {o.name}</Link>)}</div>
+        </aside>
       </div></section>
     </Page>
   );
@@ -133,10 +246,10 @@ function Standard() {
 function Learn() {
   return (
     <Page title="Learn" desc="Free ISO awareness courses and role-based training for learners, affiliates and clients on Certify.wiki.">
+      <PageHero eyebrow="Training" title="Learn" text="Short courses by standard, plus onboarding for clients and affiliates. One Certify account gives access to everything." />
       <section className="sec"><div className="wrap">
-        <h1>Learn</h1><p className="lead">Short courses by standard, plus onboarding for clients and affiliates. One Certify account gives access to everything.</p>
         <div className="cards">{COURSES.map((c) => (
-          <div key={c.title} className="card card--static"><span className="chip">{c.level}</span><h3>{c.title}</h3><p>{c.text}</p><span className="status">{c.status}</span></div>))}</div>
+          <div key={c.title} className="card card--static"><div className="card__row"><span className="chip">{c.level}</span><span className={`status status--${c.status === 'Opening soon' ? 'soon' : 'plan'}`}>{c.status}</span></div><h3>{c.title}</h3><p>{c.text}</p></div>))}</div>
         <div className="callout"><b>Courses are being prepared.</b><p>Log in or register once on Certify.cx and the same account will unlock courses here when they open.</p>
           <a className="btn btn--solid" href={LINKS.login}>Log in or register</a></div>
       </div></section>
@@ -147,10 +260,10 @@ function Learn() {
 function Tools() {
   return (
     <Page title="Tools" desc="Free tools: ISO gap-analysis self-assessment, with certificate verification and templates on the way.">
+      <PageHero eyebrow="Tools" title="Free tools" text="Practical tools to check where you stand. More are on the way." />
       <section className="sec"><div className="wrap">
-        <h1>Tools</h1>
         <div className="cards">
-          <a className="card" href={LINKS.gap} style={{ '--a': '#3ecf8e' }}><span className="chip">Available</span><h3>Gap analysis</h3><p>Compare your current practice with an ISO standard and see what is missing.</p><span className="more">Start on Certify.cx <ArrowRight size={14} /></span></a>
+          <a className="card card--std" href={LINKS.gap} style={{ '--a': '#3ecf8e' }}><span className="card__icon"><ClipboardCheck size={22} /></span><span className="chip">Available</span><h3>Gap analysis</h3><p>Compare your current practice with an ISO standard and see what is missing.</p><span className="more">Start on Certify.cx <ArrowRight size={14} /></span></a>
           {NEXT.map(([t, d]) => <div key={t} className="card card--static"><span className="chip">Coming soon</span><h3>{t}</h3><p>{d}</p></div>)}
         </div>
       </div></section>
@@ -159,11 +272,16 @@ function Tools() {
 }
 
 function Glossary() {
+  const [q, setQ] = useState('');
+  const t = q.trim().toLowerCase();
+  const list = GLOSSARY.filter(([a, b]) => !t || `${a} ${b}`.toLowerCase().includes(t));
   return (
     <Page title="Glossary of ISO and audit terms" desc="Plain-English definitions of common ISO and audit terms: nonconformity, corrective action, surveillance audit and more.">
+      <PageHero eyebrow="Reference" title="Glossary" text="Common ISO and audit terms, explained simply." />
       <section className="sec"><div className="wrap narrow">
-        <h1>Glossary</h1>
-        <dl className="gl">{GLOSSARY.map(([a, b]) => <div key={a}><dt>{a}</dt><dd>{b}</dd></div>)}</dl>
+        <div className="search search--flat"><Search size={18} /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Filter terms" aria-label="Filter glossary terms" /></div>
+        <dl className="gl">{list.map(([a, b]) => <div key={a}><dt>{a}</dt><dd>{b}</dd></div>)}</dl>
+        {!list.length && <p className="muted">No term matches that search.</p>}
       </div></section>
     </Page>
   );
@@ -172,8 +290,8 @@ function Glossary() {
 function Updates() {
   return (
     <Page title="Updates" desc="Standards and regulatory news by standard and country, from Certify.wiki.">
+      <PageHero eyebrow="News" title="Updates" text="Standards and regulatory news will be published here. Nothing is posted yet." />
       <section className="sec"><div className="wrap narrow">
-        <h1>Updates</h1><p className="lead">Standards and regulatory news will be published here. Nothing is posted yet.</p>
         <div className="callout"><b>For the latest on certification</b><p>See the ISO pages on Certify.cx.</p><a className="btn btn--solid" href={LINKS.hub}>ISO certification on Certify.cx</a></div>
       </div></section>
     </Page>
@@ -193,7 +311,7 @@ export default function App() {
           <Route path="/tools" element={<Tools />} />
           <Route path="/glossary" element={<Glossary />} />
           <Route path="/updates" element={<Updates />} />
-          <Route path="*" element={<Page title="Not found"><section className="sec"><div className="wrap"><h1>Page not found</h1><Link to="/">Back to Certify.wiki</Link></div></section></Page>} />
+          <Route path="*" element={<Page title="Not found"><PageHero title="Page not found" text="That page does not exist." /><section className="sec"><div className="wrap"><Link className="btn btn--solid" to="/">Back to Certify.wiki</Link></div></section></Page>} />
         </Routes>
       </main>
       <Footer />

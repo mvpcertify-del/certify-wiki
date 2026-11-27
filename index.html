@@ -2,6 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <meta name="theme-color" content="#0e1013" />
     <link rel="icon" href="/favicon.ico" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -10,6 +11,7 @@
     <meta property="og:image" content="https://certify.wiki/og-image.png" />
   </head>
   <body>
+    <script>try{document.documentElement.dataset.theme=localStorage.getItem("certifywiki-theme")||"dark"}catch(e){document.documentElement.dataset.theme="dark"}</script>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
