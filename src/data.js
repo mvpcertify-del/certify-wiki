@@ -1,4 +1,4 @@
-// Certify.wiki content. Plain-English reference material: no prices, no client counts, no guaranteed timelines.
+// Certify.wiki™ content. Plain-English reference material: no prices, no client counts, no guaranteed timelines.
 export const CX = 'https://certify.cx';
 export const LINKS = {
   login: `${CX}/login`,
@@ -60,8 +60,7 @@ export const COURSES = [
   { title: 'ISO 9001 awareness', level: 'Free', status: 'Opening soon', text: 'What the standard asks, in about one short session.' },
   { title: 'ISO 14001 awareness', level: 'Free', status: 'Opening soon', text: 'Environmental aspects, compliance and control basics.' },
   { title: 'ISO 9001 internal auditor', level: 'Paid', status: 'Planned', text: 'Plan, run and report an internal audit, with assessment and certificate.' },
-  { title: 'Affiliate onboarding', level: 'Affiliates', status: 'Planned', text: 'Services, how to refer, and the affiliate agreement.' },
-  { title: 'Client onboarding', level: 'Clients', status: 'Planned', text: 'Using the Certify.cx portal, audit alerts and QMS.' },
+  { title: 'Client onboarding', level: 'Clients', status: 'Planned', text: 'Using the Certify.cx™ portal, audit alerts and QMS.' },
 ];
 
 export const NEXT = [
