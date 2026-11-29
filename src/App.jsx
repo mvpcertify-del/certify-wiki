@@ -7,6 +7,7 @@ import {
 import { STANDARDS, GLOSSARY, COURSES, NEXT, LINKS } from './data.js';
 import { useAuth } from './auth.jsx';
 import { Academy, ModulePage, Login, ReferralRedirect } from './academy.jsx';
+import Alerts from './alerts.jsx';
 
 const ICONS = { 'iso-9001': Award, 'iso-14001': Leaf, 'iso-45001': HardHat, 'iso-iec-27001': Lock };
 
@@ -43,7 +44,7 @@ function Header() {
   const { pathname } = useLocation();
   useEffect(() => setOpen(false), [pathname]);
   const items = [['/standards', 'Standards'], ['/learn', 'Learn'], ['/academy', 'Academy'], ['/tools', 'Tools'], ['/glossary', 'Glossary'], ['/updates', 'Updates']];
-  const { session } = useAuth();
+  const { session, isAcademyUser } = useAuth();
   return (
     <header className="hdr">
       <div className="wrap hdr__in">
@@ -53,12 +54,13 @@ function Header() {
         </Link>
         <nav className={`nav ${open ? 'is-open' : ''}`} aria-label="Main">
           {items.map(([to, label]) => <NavLink key={to} to={to}>{label}</NavLink>)}
+          {session && <NavLink to="/alerts">Alerts</NavLink>}
           <a className="nav__ext" href={LINKS.home}>Certify.cx™ <ExternalLink size={13} /></a>
         </nav>
         <div className="hdr__act">
           <ThemeToggle />
           {session
-            ? <Link className="btn btn--solid btn--sm" to="/academy">My Academy</Link>
+            ? <Link className="btn btn--solid btn--sm" to={isAcademyUser ? '/academy' : '/alerts'}>{isAcademyUser ? 'My Academy' : 'Audit alerts'}</Link>
             : <Link className="btn btn--solid btn--sm" to="/login">Sign in</Link>}
           <button className="iconbtn burger" aria-label="Menu" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? <X size={20} /> : <Menu size={20} />}</button>
         </div>
@@ -327,6 +329,7 @@ export default function App() {
           <Route path="/updates" element={<Updates />} />
           <Route path="/login" element={<Login />} />
           <Route path="/academy" element={<Academy />} />
+          <Route path="/alerts" element={<Alerts />} />
           <Route path="/academy/:slug" element={<ModulePage />} />
           <Route path="/referral/:slug" element={<ReferralRedirect />} />
           <Route path="*" element={<Page title="Not found"><PageHero title="Page not found" text="That page does not exist." /><section className="sec"><div className="wrap"><Link className="btn btn--solid" to="/">Back to Certify.wiki™</Link></div></section></Page>} />

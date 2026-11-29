@@ -219,3 +219,9 @@ a.card:hover{transform:translateY(-3px);border-color:var(--a,var(--acc));box-sha
 .qz__why{margin:8px 0 0!important;font-size:14px!important;color:var(--mut)!important}
 .callout--ok{border-left-color:var(--acc);background:linear-gradient(135deg,var(--acc-soft),transparent 70%),var(--surf)}
 .callout b{display:flex;align-items:center;gap:8px}
+
+/* audit alerts */
+.alertlist{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.alertlist li{display:flex;gap:14px;align-items:flex-start;padding:16px;border:1px solid var(--bd);border-radius:12px;background:var(--surf)}
+.alertlist__i{flex:none;display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:10px;background:var(--acc-soft);color:var(--acc)}
+.alertlist b{display:block}.alertlist p{margin:4px 0 6px;color:var(--mut);font-size:15px}.alertlist small{color:var(--mut)}

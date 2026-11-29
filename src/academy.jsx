@@ -29,10 +29,10 @@ export function ReferralRedirect() {
 
 /* ---------------------------------------------------------------- sign in */
 export function Login() {
-  const { session, profile, signInPassword, sendCode, verifyCode } = useAuth();
+  const { session, profile, isAcademyUser, signInPassword, sendCode, verifyCode } = useAuth();
   const nav = useNavigate();
   const loc = useLocation();
-  const next = loc.state?.from || '/academy';
+  const next = loc.state?.from || (isAcademyUser ? '/academy' : '/alerts');
   const [mode, setMode] = useState('code');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
