@@ -166,6 +166,24 @@ function AcademyInner() {
           <div className="progress"><div className="progress__bar"><i style={{ width: `${pct}%` }} /></div><span>{done} of {modules.length} modules complete</span></div>
         )}
       </div></section>
+      <section className="sec sec--video" id="quick-start"><div className="wrap">
+        <div className="qs">
+          <div className="qs__text">
+            <span className="eyebrow">Start here · 90 seconds</span>
+            <h2>Quick start: your dashboard and your contacts</h2>
+            <p>Watch this first. It shows how to move around the dashboard and how to add the clients, certification bodies and auditors you contact.</p>
+            <ul className="plain">
+              <li>Find your way around the dashboard</li>
+              <li>Add a client, a certification body and an auditor</li>
+              <li>Keep each contact up to date with a status and notes</li>
+            </ul>
+          </div>
+          <video className="qs__video" controls preload="metadata" playsInline poster="/videos/affiliate-quick-start-poster.jpg" aria-label="Certify.cx™ affiliate quick start video">
+            <source src="/videos/affiliate-quick-start.mp4" type="video/mp4" />
+            Your browser cannot play this video. <a href="/videos/affiliate-quick-start.mp4">Download it</a>.
+          </video>
+        </div>
+      </div></section>
       <section className="sec"><div className="wrap">
         {loading && <p className="muted">Loading modules</p>}
         {error && <p className="formerr">{error}</p>}

@@ -225,3 +225,10 @@ a.card:hover{transform:translateY(-3px);border-color:var(--a,var(--acc));box-sha
 .alertlist li{display:flex;gap:14px;align-items:flex-start;padding:16px;border:1px solid var(--bd);border-radius:12px;background:var(--surf)}
 .alertlist__i{flex:none;display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:10px;background:var(--acc-soft);color:var(--acc)}
 .alertlist b{display:block}.alertlist p{margin:4px 0 6px;color:var(--mut);font-size:15px}.alertlist small{color:var(--mut)}
+
+/* quick start video */
+.sec--video{padding-bottom:0}
+.qs{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:32px;align-items:center;padding:28px;border:1px solid var(--bd2);border-radius:18px;background:linear-gradient(135deg,var(--acc-soft),transparent 60%),var(--surf)}
+.qs__text h2{margin:6px 0 10px;font-size:24px}.qs__text p{color:var(--mut)}
+.qs__video{width:100%;aspect-ratio:16/9;border-radius:12px;background:#000;border:1px solid var(--bd);display:block}
+@media (max-width:900px){.qs{grid-template-columns:1fr;padding:18px;gap:18px}}
