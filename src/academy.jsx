@@ -77,7 +77,7 @@ export function Login() {
         {mode === 'code' ? (
           !sent ? (
             <form onSubmit={onSendCode} className="form">
-              <label>Email<input type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@company.com" /></label>
+              <label>Email<input type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Enter your email" /></label>
               <button className="btn btn--solid" disabled={busy}><Mail size={16} /> {busy ? 'Sending' : 'Email me a code'}</button>
             </form>
           ) : (
